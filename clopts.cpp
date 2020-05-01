@@ -12,7 +12,7 @@ cloptions::cloptions(int argc, const char *argv[])
   m_argv = argv;
   m_errmsg = "";
   m_opt.valt = vtByte;
-  m_opt.width = 16;
+  m_opt.width = -1;
   m_opt.name = nullptr;
   m_opt.lang = langC;
   m_opt.output_file = nullptr;
@@ -58,14 +58,23 @@ void cloptions::set_w(const char *val)
 void cloptions::set_t(const char *val)
 {
   string v(val);
-  if (v=="b" || v=="byte")
+  int w = 0;
+  if (v=="b" || v=="byte") {
     m_opt.valt = vtByte;
-  else if (v=="w" || v=="word")
+    w = 16;
+  }
+  else if (v=="w" || v=="word") {
     m_opt.valt = vtWord;
-  else if (v=="d" || v=="dword")
+    w = 8;
+  }
+  else if (v=="d" || v=="dword") {
     m_opt.valt = vtDword;
+    w = 4;
+  }
   else
     invalid_value("-t", val);
+  if (w!=0 && m_opt.width==-1)
+    m_opt.width = w;
 }
 
 void cloptions::set_o(const char *val)
@@ -127,10 +136,11 @@ bool cloptions::parse(void)
     else {  // это имя входного файла
       if (file_exists(arg))
         m_opt.input_files.push_back(arg);
-      else
+      else {
         m_errmsg = "file \"";
         m_errmsg += arg;
         m_errmsg += "\" doesn't exist";
+      }
     }
   }
   return m_errmsg.length()==0;

@@ -33,6 +33,11 @@ string _test::prt(bool v)
     return string("false");
 }
 
+string _test::prt(int v)
+{
+  return to_string(v);
+}
+
 void _test::prts(string &outs, const char *s, int len)
 {
   for (int i=0; i<len; i++)
@@ -60,11 +65,27 @@ void _test::expect(bool v, bool x, const char *msg)
     failure(prt(v), prt(x), msg);
 }
 
+void _test::expect(int v, int x, const char *msg)
+{
+  if (v!=x)
+    failure(prt(v), prt(x), msg);
+}
+
 void _test::expect(const char *v, const char *x, const char *msg)
 {
-  string sv(v), sx(x);
-  if (sv!=sx)
-    failure(prt(sv), prt(sx), msg);
+  string sv, sx;
+  if (x==nullptr && v!=nullptr) {
+    sv=v;
+    failure(prt(sv), string("nullptr"), msg);
+  } else if (x!=nullptr && v==nullptr) {
+    sx=x;
+    failure(string("nullptr"), prt(sx), msg);
+  } else if (x!=nullptr && v!=nullptr) {
+    sv=v;
+    sx=x;
+    if (sv!=sx)
+      failure(prt(sv), prt(sx), msg);
+  } // else x==nullptr && v==nullptr ==> OK
 }
 
 void _test::expect(string &v, const char *x, const char *msg)
