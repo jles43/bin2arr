@@ -6,6 +6,23 @@ bool file_exists(string &fn)
   return stat(fn.c_str(), &buf)==0;
 }
 
+void cloptions::fix_width(void)
+{
+  if (m_opt.width == -1) {
+    switch(m_opt.valt) {
+      case vtByte:
+        m_opt.width = 16;
+        break;
+      case vtWord:
+        m_opt.width = 8;
+        break;
+      case vtDword:
+        m_opt.width = 4;
+        break;
+    }
+  }
+}
+
 cloptions::cloptions(int argc, const char *argv[])
 {
   m_argc = argc;
@@ -42,14 +59,14 @@ void cloptions::set_l(const char *val)
   else if (v=="P" || v=="Pascal")
     m_opt.lang = langPascal;
   else
-    invalid_value("-t", val);
+    invalid_value("-l", val);
 }
 
 void cloptions::set_w(const char *val)
 {
   char *errpos = nullptr;
   int w = strtol(val, &errpos, 10);
-  if (errpos == nullptr)
+  if (*errpos=='\0' && w>0)
     m_opt.width = w;
   else
     invalid_value("-w", val);
@@ -58,23 +75,14 @@ void cloptions::set_w(const char *val)
 void cloptions::set_t(const char *val)
 {
   string v(val);
-  int w = 0;
-  if (v=="b" || v=="byte") {
+  if (v=="b" || v=="byte") 
     m_opt.valt = vtByte;
-    w = 16;
-  }
-  else if (v=="w" || v=="word") {
+  else if (v=="w" || v=="word") 
     m_opt.valt = vtWord;
-    w = 8;
-  }
-  else if (v=="d" || v=="dword") {
+  else if (v=="d" || v=="dword")
     m_opt.valt = vtDword;
-    w = 4;
-  }
   else
     invalid_value("-t", val);
-  if (w!=0 && m_opt.width==-1)
-    m_opt.width = w;
 }
 
 void cloptions::set_o(const char *val)
@@ -143,5 +151,6 @@ bool cloptions::parse(void)
       }
     }
   }
+  fix_width();
   return m_errmsg.length()==0;
 }

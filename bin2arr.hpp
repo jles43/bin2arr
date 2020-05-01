@@ -40,6 +40,7 @@ private:
   const char **m_argv;
   string m_errmsg;
   OPTIONS m_opt;
+  void fix_width(void);
   void set_t(const char *val);
   void set_w(const char *val);
   void set_l(const char *val);
