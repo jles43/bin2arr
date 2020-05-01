@@ -221,11 +221,81 @@ void test_set_language(void)
   
 }
 
+void test_set_outputfile(void)
+{
+  static const char *argv[4] = {"program", "clopts_test.cpp", "-o", NULL};
+  
+  STARTTEST("-o without value");
+    cloptions clo(3, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "no value for option \'-o\'", "error message");
+  ENDTEST;
+
+  STARTTEST("-o outfile.txt");
+    argv[3]="outfile.txt";
+    cloptions clo(4, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langC, "lang");
+    EXPECT(clo.m_opt.output_file, "outfile.txt", "output_file");
+  ENDTEST;
+}
+
+void test_set_arrayname(void)
+{
+  static const char *argv[4] = {"program", "clopts_test.cpp", "-n", NULL};
+  
+  STARTTEST("-n without value");
+    cloptions clo(3, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "no value for option \'-n\'", "error message");
+  ENDTEST;
+
+  STARTTEST("-n test_array");
+    argv[3]="test_array";
+    cloptions clo(4, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, "test_array", "name");
+    EXPECT(clo.m_opt.lang, langC, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
+  
+}
+
+void test_combined_options(void)
+{
+  STARTTEST("-t w -w 12");
+    static const char *argv[6] = {"program", "clopts_test.cpp", "-t", "w", "-w", "12"};
+    cloptions clo(6, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtWord, "value type");
+    EXPECT(clo.m_opt.width, 12, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langC, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
+}
+
 int main(void)
 {
   test_empty_command_line();
   test_set_type();
   test_set_width();
   test_set_language();
+  test_set_outputfile();
+  test_set_arrayname();
+  test_combined_options();
 }
 
