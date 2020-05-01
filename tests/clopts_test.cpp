@@ -12,6 +12,78 @@ void test_empty_command_line(void)
   ENDTEST;
 }
 
+void test_input_files(void)
+{
+  STARTTEST("input file doesn\'t exist");
+    static const char *argv[2] = {"program", "not_existing_file"};
+    cloptions clo(2, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "file \"not_existing_file\" doesn\'t exist", "error message");
+  ENDTEST;
+  
+  STARTTEST("not existing file before invalid option");
+    static const char *argv[3] = {"program", "not_existing_file", "-abc"};
+    cloptions clo(3, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "file \"not_existing_file\" doesn\'t exist", "error message");
+  ENDTEST;
+  
+  STARTTEST("not existing file after invalid option");
+    static const char *argv[3] = {"program", "-abc", "not_existing_file"};
+    cloptions clo(3, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "invalid option \'-abc\'", "error message");
+  ENDTEST;
+  
+  STARTTEST("not existing file before existing one");
+    static const char *argv[3] = {"program", "not_existing_file", "clopts_test.cpp"};
+    cloptions clo(3, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "file \"not_existing_file\" doesn\'t exist", "error message");
+    EXPECT(clo.m_opt.input_files.size(), 0, "count of input filenames");
+  ENDTEST;
+  
+  STARTTEST("not existing file after existing one");
+    static const char *argv[3] = {"program", "clopts_test.cpp", "not_existing_file"};
+    cloptions clo(3, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "file \"not_existing_file\" doesn\'t exist", "error message");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+  ENDTEST;
+  
+  STARTTEST("input file exists");
+    static const char *argv[2] = {"program", "clopts_test.cpp"};
+    cloptions clo(2, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langC, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
+  
+  STARTTEST("two input file exist");
+    static const char *argv[3] = {"program", "clopts_test.cpp", "Makefile"};
+    cloptions clo(3, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 2, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langC, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
+
+}
+
 void test_set_type(void)
 {
   static const char *argv[4] = {"program", "clopts_test.cpp", "-t", NULL};
@@ -274,6 +346,22 @@ void test_set_arrayname(void)
 
 void test_combined_options(void)
 {
+  STARTTEST("invalid option, length>2");
+    static const char *argv[7] = {"program", "clopts_test.cpp", "-t", "w", "-abc", "-w", "12"};
+    cloptions clo(7, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "invalid option \'-abc\'", "error message");
+  ENDTEST;
+  
+  STARTTEST("invalid option, wrong letter");
+    static const char *argv[7] = {"program", "clopts_test.cpp", "-t", "w", "-q", "-w", "12"};
+    cloptions clo(7, argv);
+    bool res = clo.parse();
+    EXPECT(res, false, "parse()");
+    EXPECT(clo.m_errmsg, "invalid option \'-q\'", "error message");
+  ENDTEST;
+  
   STARTTEST("-t w -w 12");
     static const char *argv[6] = {"program", "clopts_test.cpp", "-t", "w", "-w", "12"};
     cloptions clo(6, argv);
@@ -286,11 +374,26 @@ void test_combined_options(void)
     EXPECT(clo.m_opt.lang, langC, "lang");
     EXPECT(clo.m_opt.output_file, nullptr, "output_file");
   ENDTEST;
+  
+  STARTTEST("-l P -o 12 -n x, two input files");
+    static const char *argv[9] = {"program", "clopts_test.cpp", "-l", "P", "-o", "12", "-n", "x", "clopts_test"};
+    cloptions clo(9, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 2, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, "x", "name");
+    EXPECT(clo.m_opt.lang, langPascal, "lang");
+    EXPECT(clo.m_opt.output_file, "12", "output_file");
+  ENDTEST;
+
 }
 
 int main(void)
 {
   test_empty_command_line();
+  test_input_files();
   test_set_type();
   test_set_width();
   test_set_language();
@@ -298,4 +401,3 @@ int main(void)
   test_set_arrayname();
   test_combined_options();
 }
-
