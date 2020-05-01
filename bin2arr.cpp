@@ -18,9 +18,6 @@ static char usage[] = {
   "example:\t\'bin2arr binfile\' makes from \'binfile\' an array \'BYTE binfile[...] = {...};\' for C/C++\n"
 };
 
-string array_type("BYTE");
-string 
-
 int main(int argc, char *argv[])
 {
   cloptions cl(argc, argv);
