@@ -85,6 +85,10 @@ void cloptions::set_n(const char *val)
 bool cloptions::parse(void)
 {
   int i;
+  if (m_argc==1) {
+    m_errmsg = "no parameters";
+    return false;
+  }
   for (i=1; i<m_argc && m_errmsg.length()==0; ) {
     string arg(m_argv[i++]);
     if (arg.at(0)=='-') { // опция

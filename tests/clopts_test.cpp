@@ -1,11 +1,16 @@
 #include "../bin2arr.hpp"
 
+#include "testlib.hpp"
+
 void test_empty_command_line(void)
 {
-#define TESTNAME "empty command line"
+  STARTTEST("empty command line");
   static const char *argv[1] = {"program"};
-  cloptions(1, argv);
-  
+  cloptions clo(1, argv);
+  bool res = clo.parse();
+  EXPECT(res, false, "parse()");
+  EXPECT(clo.m_errmsg, "no parameters", "error message");
+  ENDTEST;
 }
 
 int main(void)
