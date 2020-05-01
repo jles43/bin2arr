@@ -400,4 +400,5 @@ int main(void)
   test_set_outputfile();
   test_set_arrayname();
   test_combined_options();
+  return 0;
 }

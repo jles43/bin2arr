@@ -6,6 +6,8 @@
 #include <sstream>
 #include <vector>
 #include <string>
+#include <string.h>
+#include <ctype.h>
 #include <sys/stat.h>
 
 #ifdef __TEST__
@@ -59,18 +61,30 @@ public:
 class lang_generator {
 protected:
   OPTIONS &m_opt;
+  string m_name;
+  const char *name(string& inf, int seqnum);
+  virtual const char *array_size(unsigned int filelen) = 0;
+  virtual const char *value_type_str(void) = 0;
 public:
   lang_generator(OPTIONS &opt) : m_opt(opt) {};
   virtual string first_line(string &inf, int seqnum) = 0;
   virtual string last_line(void) = 0;
 };
 class c_generator : public lang_generator {
+protected:
+  virtual const char *value_type_str(void);
+  virtual const char *array_size(unsigned int filelen);
 public:
+  c_generator(OPTIONS &opt) : lang_generator(opt) {};
   virtual string first_line(string &inf, int seqnum);
   virtual string last_line(void);
 };
-class pascal_generator {
+class pascal_generator : public lang_generator {
+protected:
+  virtual const char *value_type_str(void);
+  virtual const char *array_size(unsigned int filelen);
 public:
+  pascal_generator(OPTIONS &opt) : lang_generator(opt) {};
   virtual string first_line(string &inf, int seqnum);
   virtual string last_line(void);
 };
