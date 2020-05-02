@@ -92,16 +92,12 @@ public:
 class array_generator {
 private:
   OPTIONS &m_opt;
-  const char *value_type_str(void);
-  string array_size(string &inpf);
-  string first_line(string &inpf, int seqnum);
-  string last_line(void);
+  vector<string> m_text;
 public:
   array_generator(OPTIONS &opt): m_opt(opt) {};
   ~array_generator() {};
-  void generate(void);
-  //generate(const char *infn);
-  //generate(const char *infn, const char *outfn);
+  bool generate(void);
+  void print(void);
 };
 
 #endif
