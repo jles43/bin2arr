@@ -79,9 +79,42 @@ void test_value_type(void)
 
 }
 
+void test_array_name(void)
+{
+  string testfile("test1.bin");
+  string testfile2("1test.bin");
+  static const char *argv[4] = {"program", "test1.bin", "-n", "myarray"};
+  cloptions clo(4, argv);
+  if (!clo.parse()) {
+    cerr << "clo.parse() failed. test \'test_value_type\' cancelled" << endl;
+    return;
+  }
+  
+  STARTTEST("array name specified");
+    c_generator gen(clo.m_opt);
+    EXPECT(gen.name(testfile, -1), "myarray", "name(), not numbered(-1)");
+    EXPECT(gen.name(testfile, 0), "myarray", "name(), not numbered(0)");
+    EXPECT(gen.name(testfile, 18), "myarray_18", "name(), numbered");
+  ENDTEST;
+  
+  STARTTEST("array name not specified");
+    clo.m_opt.name = nullptr;
+    pascal_generator gen(clo.m_opt);
+    EXPECT(gen.m_opt.name, nullptr, "options.name");
+    EXPECT(gen.name(testfile, -1), "test1_bin", "name(), not numbered(-1)");
+    EXPECT(gen.name(testfile, 0), "test1_bin", "name(), not numbered(0)");
+    EXPECT(gen.name(testfile, 18), "test1_bin", "name(), numbered");
+    testfile2 = "1test.bin";
+    EXPECT(gen.name(testfile2, 0), "_1test_bin", "name(\"1test.bin\", 0)");
+    testfile2 = "-test.bin";
+    EXPECT(gen.name(testfile2, 0), "__test_bin", "name(\"-test.bin\", 0)");
+  ENDTEST;
+}
+
 int main(void)
 {
   test_default_options();
   test_value_type();
+  test_array_name();
   return 0;
 }
