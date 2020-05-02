@@ -1,3 +1,5 @@
 a.out
+bin2arr
+*.o
 test.cpp
 tests/*_test
