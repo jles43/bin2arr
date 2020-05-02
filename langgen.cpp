@@ -23,7 +23,7 @@ const char *lang_generator::name(string &inf, int seqnum)
       if (isalnum(inf.at(i)))
         m_name += inf.at(i);
       else
-        m_name.at(i)='_';
+        m_name += '_';
     }
   }
   return m_name.c_str();
