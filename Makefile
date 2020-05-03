@@ -1,14 +1,22 @@
+#DEBUG=1
+
+ifdef DEBUG
+CFLAGS=-g
+endif
+
+CPP = c++ ${CFLAGS}
+
 bin2arr : bin2arr.o clopts.o arrgen.o langgen.o
-	c++ -g bin2arr.o clopts.o arrgen.o langgen.o -o bin2arr
+	${CPP} bin2arr.o clopts.o arrgen.o langgen.o -o bin2arr
 
 bin2arr.o : bin2arr.cpp bin2arr.hpp
-	c++ -c -g bin2arr.cpp
+	${CPP} -c bin2arr.cpp
 
 clopts.o : clopts.cpp bin2arr.hpp
-	c++ -c -g clopts.cpp
+	${CPP} -c clopts.cpp
 
 arrgen.o : arrgen.cpp bin2arr.hpp
-	c++ -c -g arrgen.cpp
+	${CPP} -c arrgen.cpp
 
 langgen.o : langgen.cpp bin2arr.hpp
-	c++ -c -g langgen.cpp
+	${CPP} -c langgen.cpp
