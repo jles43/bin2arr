@@ -71,14 +71,14 @@ string _test::prt(void *p)
 void _test::failure(string v, string x, const char *msg)
 {
   ostringstream s;
-  s << msg << ": got " << v.c_str() << ", expected " << x.c_str();
+  s << msg << ": got " << v << ", expected " << x;
   m_log.push_back(s.str());
 }
 
 void _test::failure(int pos, string v, string x, const char *msg)
 {
   ostringstream s;
-  s << msg << ": mismatch at " << pos << ": got " << v.c_str() << ", expected " << x.c_str();
+  s << msg << ": mismatch at " << pos << ": got " << v << ", expected " << x;
   m_log.push_back(s.str());
 }
 
@@ -140,7 +140,7 @@ void _test::print(void)
   if (m_log.size()>0) {
     cout << "test \'" << m_name << "\' failed:" << endl;
     for (vector<string>::iterator i=m_log.begin(); i!=m_log.end(); i++)
-      cout << "\t" << i->c_str() << endl;
+      cout << "\t" << *i << endl;
   }
   else
     cout << "test \'" << m_name << "\' passed" << endl;

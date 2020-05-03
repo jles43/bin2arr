@@ -24,11 +24,11 @@ void array_generator::print(void)
   vector<string>::iterator i;
   ostringstream output;
   for (i=m_text.begin(); i!=m_text.end(); i++) {
-    output << i->c_str() << endl;
+    output << *i << endl;
   }
   string o = output.str();
   if (m_opt.output_file == nullptr) {
-    cout << o.c_str();
+    cout << o;
   } else {
     ofstream os(m_opt.output_file);
     os.write(o.c_str(), strlen(o.c_str()));
