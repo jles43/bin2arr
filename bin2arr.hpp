@@ -10,12 +10,21 @@
 #include <ctype.h>
 #include <sys/stat.h>
 
+#ifdef __WATCOMC__
+#define nullptr 0
+#endif
+
 #ifdef __TEST__
 #define private public
 #define protected public
 #endif
 
 using namespace std;
+
+#ifdef __WATCOMC__
+string to_string(int);
+ostream& operator << (ostream&, string&);
+#endif
 
 enum valuetype_e {
   vtByte, vtWord, vtDword
@@ -84,7 +93,11 @@ class c_generator : public lang_generator {
 protected:
   virtual const char *value_type_str(void);
   virtual const char *array_size(unsigned int filelen);
+  #ifdef __WATCOMC__
+  virtual string first_line(string &inf, int seqnum) {return lang_generator::first_line(inf, seqnum);};
+  #else
   using lang_generator::first_line;
+  #endif
   virtual string first_line(string &inf, int seqnum, unsigned int filelen);
   virtual string last_line(void);
   virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
@@ -95,7 +108,11 @@ class pascal_generator : public lang_generator {
 protected:
   virtual const char *value_type_str(void);
   virtual const char *array_size(unsigned int filelen);
+  #ifdef __WATCOMC__
+  virtual string first_line(string &inf, int seqnum) {return lang_generator::first_line(inf, seqnum);};
+  #else
   using lang_generator::first_line;
+  #endif
   virtual string first_line(string &inf, int seqnum, unsigned int filelen);
   virtual string last_line(void);
   virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);

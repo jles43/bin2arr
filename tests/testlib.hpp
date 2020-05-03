@@ -9,6 +9,12 @@
 
 using namespace std;
 
+#ifdef __WATCOMC__
+#ifndef nullptr
+#define nullptr 0
+#endif
+#endif
+
 #ifndef TESTCLASS
 #define TESTCLASS _test
 #endif
@@ -19,6 +25,19 @@ using namespace std;
 #define EXPECT_NULL(val,msg) _t.expectnullptr((void *)val, true, msg)
 #define EXPECT_NOTNULL(val,msg) _t.expectnullptr((void *)val, false, msg)
 #define EXPECT_STRINGS(val,xval,msg) _t.expect(val, xval, msg)
+
+#ifdef __WATCOMC__
+#define USING_TEST_PRT string prt(bool x) {return _test::prt(x);};\
+  string prt(int x) {return _test::prt(x);};\
+  string prt(const char *s) {return _test::prt(s);};\
+  string prt(string &s) {return _test::prt(s);};\
+  string prt(void *p) {return _test::prt(p);};
+#define USING_TEST_EXPECT void expect(bool val, bool expected, const char *msg) {_test::expect(val,expected,msg);};\
+  void expect(int val, int expected, const char *msg) {_test::expect(val,expected,msg);};\
+  void expect(const char *val, const char *expected, const char *msg) {_test::expect(val,expected,msg);};\
+  void expect(string &val, const char *expected, const char *msg) {_test::expect(val,expected,msg);};\
+  void expect(vector<string> &val, const char *expected[], const char *msg) {_test::expect(val,expected,msg);};
+#endif
 
 class _test {
 protected:

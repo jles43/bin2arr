@@ -86,7 +86,7 @@ void test_value_type(void)
     c_generator gen(clo.m_opt);
     EXPECT(gen.array_size(129), "65", "array_size()");
     EXPECT(gen.value_type_str(), "WORD", "value_type_str()");
-    EXPECT(gen.first_line(testfile, 1).c_str(), "WORD test1_bin[128] = {", "first_line()");
+    EXPECT(gen.first_line(testfile, 1).c_str(), "WORD test1_bin[128] = { // file: test1.bin", "first_line()");
     EXPECT(gen.last_line().c_str(), "};", "last_line()");
   ENDTEST;
   
@@ -96,7 +96,7 @@ void test_value_type(void)
     c_generator gen(clo.m_opt);
     EXPECT(gen.array_size(129), "33", "array_size()");
     EXPECT(gen.value_type_str(), "DWORD", "value_type_str()");
-    EXPECT(gen.first_line(testfile, 1).c_str(), "DWORD test1_bin[64] = {", "first_line()");
+    EXPECT(gen.first_line(testfile, 1).c_str(), "DWORD test1_bin[64] = { // file: test1.bin", "first_line()");
     EXPECT(gen.last_line().c_str(), "};", "last_line()");
   ENDTEST;
   
@@ -106,7 +106,7 @@ void test_value_type(void)
     pascal_generator gen(clo.m_opt);
     EXPECT(gen.array_size(129), "0..64", "array_size()");
     EXPECT(gen.value_type_str(), "Word", "value_type_str()");
-    EXPECT(gen.first_line(testfile, 1).c_str(), "test1_bin: array[0..127] of Word = (", "first_line()");
+    EXPECT(gen.first_line(testfile, 1).c_str(), "test1_bin: array[0..127] of Word = ( { file: test1.bin }", "first_line()");
     EXPECT(gen.last_line().c_str(), ");", "last_line()");
   ENDTEST;
  
@@ -116,7 +116,7 @@ void test_value_type(void)
     pascal_generator gen(clo.m_opt);
     EXPECT(gen.array_size(129), "0..32", "array_size()");
     EXPECT(gen.value_type_str(), "Dword", "value_type_str()");
-    EXPECT(gen.first_line(testfile, 1).c_str(), "test1_bin: array[0..63] of Dword = (", "first_line()");
+    EXPECT(gen.first_line(testfile, 1).c_str(), "test1_bin: array[0..63] of Dword = ( { file: test1.bin }", "first_line()");
     EXPECT(gen.last_line().c_str(), ");", "last_line()");
   ENDTEST;
 
@@ -167,7 +167,7 @@ void test_generate(void)
   STARTTEST("generate C array");
     vector<string> text;
     const char *expected[] = {
-      "BYTE myarray[256] = {",
+      "BYTE myarray[256] = { // file: test1.bin",
       "  0x10,0x20,0x30,0x40,0x50,0x60,0x70,0x80,0x90,0xa0,0xb0,0xc0,0xd0,0xe0,0xf0,0x00,",
       "  0x11,0x21,0x31,0x41,0x51,0x61,0x71,0x81,0x91,0xa1,0xb1,0xc1,0xd1,0xe1,0xf1,0x01,",
       "  0x12,0x22,0x32,0x42,0x52,0x62,0x72,0x82,0x92,0xa2,0xb2,0xc2,0xd2,0xe2,0xf2,0x02,",
@@ -196,7 +196,7 @@ void test_generate(void)
   STARTTEST("generate Pascal array");
     vector<string> text;
     const char *expected[] = {
-      "myarray: array[0..255] of Byte = (",
+      "myarray: array[0..255] of Byte = ( { file: test1.bin }",
       "  $10,$20,$30,$40,$50,$60,$70,$80,$90,$a0,$b0,$c0,$d0,$e0,$f0,$00,",
       "  $11,$21,$31,$41,$51,$61,$71,$81,$91,$a1,$b1,$c1,$d1,$e1,$f1,$01,",
       "  $12,$22,$32,$42,$52,$62,$72,$82,$92,$a2,$b2,$c2,$d2,$e2,$f2,$02,",

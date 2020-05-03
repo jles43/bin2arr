@@ -1,4 +1,5 @@
 #include "bin2arr.hpp"
+#include "strbuild.hpp"
 
 // генерирует все массивы, заданные на входе
 bool array_generator::generate(void)
@@ -22,9 +23,9 @@ bool array_generator::generate(void)
 void array_generator::print(void)
 {
   vector<string>::iterator i;
-  ostringstream output;
+  strbuilder output;
   for (i=m_text.begin(); i!=m_text.end(); i++) {
-    output << *i << endl;
+    output << *i << '\n';
   }
   string o = output.str();
   if (m_opt.output_file == nullptr) {

@@ -1,6 +1,24 @@
 #include "testlib.hpp"
+#include <strbuild.hpp>
 
 #include <stdio.h>
+
+#ifdef __WATCOMC__
+
+ostream& operator << (ostream& os, string s)
+{
+  os << s.c_str();
+  return os;
+}
+
+static string to_string(int x)
+{
+  char buf[32];
+  snprintf(buf, 31, "%d", x);
+  string s(buf);
+  return s;
+}
+#endif
 
 const char *prtc(char c)
 {
@@ -70,16 +88,16 @@ string _test::prt(void *p)
 
 void _test::failure(string v, string x, const char *msg)
 {
-  ostringstream s;
-  s << msg << ": got " << v << ", expected " << x;
-  m_log.push_back(s.str());
+  strbuilder sb;
+  sb << msg << ": got " << v << ", expected " << x;
+  m_log.push_back(sb.str());
 }
 
 void _test::failure(int pos, string v, string x, const char *msg)
 {
-  ostringstream s;
-  s << msg << ": mismatch at " << pos << ": got " << v << ", expected " << x;
-  m_log.push_back(s.str());
+  strbuilder sb;
+  sb << msg << ": mismatch at " << pos << ": got " << v << ", expected " << x;
+  m_log.push_back(sb.str());
 }
 
 void _test::expect(bool v, bool x, const char *msg)

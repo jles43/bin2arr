@@ -1,4 +1,5 @@
 #include "bin2arr.hpp"
+#include "strbuild.hpp"
 
 unsigned int file_length(const char *inf)
 {
@@ -78,7 +79,7 @@ string lang_generator::data_line(unsigned char *buf, unsigned int len, unsigned 
 {
   int w = line_width();
   int dw = data_width();
-  ostringstream line;
+  strbuilder line;
   line << "  "; // два пробела отступа в начале строки
   for (int i=0; i<w && ofs<len; i++, ofs+=dw) {
     if (i) line << ",";
@@ -100,6 +101,7 @@ bool lang_generator::generate(vector<string> &text, string &infn, int seqnum)
     text.push_back(data_line(buf, flen, pos));
   }
   text.push_back(last_line());
+  return true;
 }
 
 const char *c_generator::value_type_str(void) {
@@ -148,7 +150,7 @@ const char *c_generator::data_item(unsigned char *buf, unsigned int len, unsigne
 
 string c_generator::first_line(string &inf, int seqnum, unsigned int flen)
 {
-  ostringstream line;
+  strbuilder line;
   line << value_type_str() << " " << name(inf, seqnum) << "[" << array_size(flen) << "] = { // file: " << inf;
   return line.str();
 }
@@ -203,7 +205,7 @@ const char *pascal_generator::data_item(unsigned char *buf, unsigned int len, un
 
 string pascal_generator::first_line(string &inf, int seqnum, unsigned int flen)
 {
-  ostringstream line;
+  strbuilder line;
   line << name(inf, seqnum) << ": array[" << array_size(flen) << "] of " << value_type_str() << " = ( { file: " << inf << " }";
   return line.str();
 }

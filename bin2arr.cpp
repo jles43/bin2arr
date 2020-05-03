@@ -1,4 +1,4 @@
-﻿#include "bin2arr.hpp"
+#include "bin2arr.hpp"
 
 #include <iostream>
 #include <fstream>
