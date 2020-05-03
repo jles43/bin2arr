@@ -1,5 +1,9 @@
 a.out
 bin2arr
+*.exe
 *.o
+*.obj
+*.err
+*.vpj
 test.cpp
 tests/*_test
