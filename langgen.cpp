@@ -149,7 +149,7 @@ const char *c_generator::data_item(unsigned char *buf, unsigned int len, unsigne
 string c_generator::first_line(string &inf, int seqnum, unsigned int flen)
 {
   ostringstream line;
-  line << value_type_str() << " " << name(inf, seqnum) << "[" << array_size(flen) << "] = {";
+  line << value_type_str() << " " << name(inf, seqnum) << "[" << array_size(flen) << "] = { // file: " << inf.c_str();
   return line.str();
 }
 
@@ -204,7 +204,7 @@ const char *pascal_generator::data_item(unsigned char *buf, unsigned int len, un
 string pascal_generator::first_line(string &inf, int seqnum, unsigned int flen)
 {
   ostringstream line;
-  line << name(inf, seqnum) << ": array[" << array_size(flen) << "] of " << value_type_str() << " = (";
+  line << name(inf, seqnum) << ": array[" << array_size(flen) << "] of " << value_type_str() << " = ( { file: " << inf.c_str() << " }";
   return line.str();
 }
 
