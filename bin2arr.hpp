@@ -62,37 +62,52 @@ class lang_generator {
 protected:
   OPTIONS &m_opt;
   string m_name;
+  unsigned long fix_data(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
+  int data_width(void);
+  int line_width(void) { return m_opt.width; };
   const char *name(string& inf, int seqnum);
+  void format_data(char *outbuf, unsigned long data, int datawidth);
   virtual const char *array_size(unsigned int filelen) = 0;
   virtual const char *value_type_str(void) = 0;
+  virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth) = 0;
+  virtual string first_line(string &inf, int seqnum);
+  virtual string first_line(string &inf, int seqnum, unsigned int filelen) = 0;
+  virtual string last_line(void) = 0;
+  virtual string data_line(unsigned char *buf, unsigned int len, unsigned int &ofs);
 public:
   lang_generator(OPTIONS &opt) : m_opt(opt) {};
-  virtual string first_line(string &inf, int seqnum) = 0;
-  virtual string last_line(void) = 0;
+  static lang_generator *create_langgen(OPTIONS &opt);
+  bool generate(vector<string> &text, string &infn, int seqnum);
 };
+
 class c_generator : public lang_generator {
 protected:
   virtual const char *value_type_str(void);
   virtual const char *array_size(unsigned int filelen);
+  using lang_generator::first_line;
+  virtual string first_line(string &inf, int seqnum, unsigned int filelen);
+  virtual string last_line(void);
+  virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
 public:
   c_generator(OPTIONS &opt) : lang_generator(opt) {};
-  virtual string first_line(string &inf, int seqnum);
-  virtual string last_line(void);
 };
 class pascal_generator : public lang_generator {
 protected:
   virtual const char *value_type_str(void);
   virtual const char *array_size(unsigned int filelen);
+  using lang_generator::first_line;
+  virtual string first_line(string &inf, int seqnum, unsigned int filelen);
+  virtual string last_line(void);
+  virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
 public:
   pascal_generator(OPTIONS &opt) : lang_generator(opt) {};
-  virtual string first_line(string &inf, int seqnum);
-  virtual string last_line(void);
 };
 
 class array_generator {
 private:
   OPTIONS &m_opt;
   vector<string> m_text;
+  string m_errmsg;
 public:
   array_generator(OPTIONS &opt): m_opt(opt) {};
   ~array_generator() {};

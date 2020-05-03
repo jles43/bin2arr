@@ -1,5 +1,7 @@
 #include "testlib.hpp"
 
+#include <stdio.h>
+
 const char *prtc(char c)
 {
   static char buf[5];
@@ -52,10 +54,31 @@ string _test::prt(string &s)
   return res;
 }
 
+string _test::prt(const char *ps)
+{
+  string s(ps);
+  return prt(s);
+}
+
+string _test::prt(void *p)
+{
+  if (p==nullptr) return string("nullptr");
+  char buf[32];
+  snprintf(buf, 31, "%p", p);
+  return string(buf);
+}
+
 void _test::failure(string v, string x, const char *msg)
 {
   ostringstream s;
   s << msg << ": got " << v.c_str() << ", expected " << x.c_str();
+  m_log.push_back(s.str());
+}
+
+void _test::failure(int pos, string v, string x, const char *msg)
+{
+  ostringstream s;
+  s << msg << ": mismatch at " << pos << ": got " << v.c_str() << ", expected " << x.c_str();
   m_log.push_back(s.str());
 }
 
@@ -93,6 +116,23 @@ void _test::expect(string &v, const char *x, const char *msg)
   string sx(x);
   if (v!=sx)
     failure(prt(v), prt(sx), msg);
+}
+
+void _test::expect(vector<string> &v, const char *x[], const char *msg)
+{
+  vector<string>::iterator i;
+  int idx=0;
+  for (i=v.begin(), idx=0; i!=v.end() && x[idx]; i++, idx++) {
+    if (*i != x[idx]) {
+      failure(idx, prt(*i), prt(x[idx]), msg);
+    }
+  }
+}
+
+void _test::expectnullptr(void *ptr, bool eq, const char *msg)
+{
+  if ((ptr==nullptr)!=eq)
+    failure(prt(ptr), string(eq?"nullptr":"not nullptr"), msg);
 }
 
 void _test::print(void)

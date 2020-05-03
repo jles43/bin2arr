@@ -1,7 +1,21 @@
 #include "bin2arr.hpp"
 
+// генерирует все массивы, заданные на входе
 bool array_generator::generate(void)
 {
+  m_errmsg = "";
+  if (m_text.size()>0)
+    m_text.erase(m_text.begin(), m_text.end()); // чистим текст
+  lang_generator *gen = create_langgen(m_opt);
+  if (gen == nullptr) {
+    m_errmsg = "can\'t create language generator: invalid language set";
+    return false;
+  }
+  vector<string>::iterator infn;
+  int seqnum = m_opt.input_files.size()>0?1:0;
+  for (infn=m_opt.input_files.begin(); infn!=m_opt.input_files.end(); infn++, seqnum++) {
+    gen->generate(m_text, *infn, seqnum);
+  }
 }
 
 void array_generator::print(void)

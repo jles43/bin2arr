@@ -7,6 +7,44 @@ unsigned int file_length(const char *inf)
   return (unsigned int)buf.st_size;
 }
 
+lang_generator* lang_generator::create_langgen(OPTIONS &opt)
+{
+  switch (opt.lang) {
+    case langC: return new c_generator(opt);
+    case langPascal: return new pascal_generator(opt);
+    default: return nullptr;
+  }
+}
+
+int lang_generator::data_width(void)
+{
+  switch (m_opt.valt) {
+    case vtByte:
+    default:
+      return 1;
+    case vtWord:
+      return 2;
+    case vtDword:
+      return 4;
+  }
+}
+
+void lang_generator::format_data(char *outbuf, unsigned long data, int datawidth)
+{
+  sprintf(outbuf, "%0*x", datawidth*2, data);
+}
+
+unsigned long lang_generator::fix_data(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth)
+{
+  unsigned long result = 0, shift = 0;
+  while (datawidth>0 && ofs<len) {
+    result |= ((unsigned long)buf[ofs++])<<shift;
+    shift+=8;
+    datawidth--;
+  }
+  return result;
+}
+
 const char *lang_generator::name(string &inf, int seqnum)
 {
   if (m_opt.name != nullptr) {
@@ -27,6 +65,41 @@ const char *lang_generator::name(string &inf, int seqnum)
     }
   }
   return m_name.c_str();
+}
+
+string lang_generator::first_line(string &inf, int seqnum)
+{
+  return first_line(inf, seqnum, file_length(inf.c_str()));
+}
+
+// выводит строку значений из буфера buf длиной len, начиная с текущей позиции в буфере ofs
+// на выходе ofs указывает на следующий необработанный байт.
+string lang_generator::data_line(unsigned char *buf, unsigned int len, unsigned int &ofs)
+{
+  int w = line_width();
+  int dw = data_width();
+  ostringstream line;
+  line << "  "; // два пробела отступа в начале строки
+  for (int i=0; i<w && ofs<len; i++, ofs+=dw) {
+    if (i) line << ",";
+    line << data_item(buf, len, ofs, dw);
+  }
+  if (ofs<len) line << ",";
+  return line.str();
+}
+
+bool lang_generator::generate(vector<string> &text, string &infn, int seqnum)
+{
+  unsigned int flen = file_length(infn.c_str());
+  text.push_back(first_line(infn, seqnum, flen));
+  ifstream is(infn.c_str(), ios::binary);
+  unsigned char *buf = new unsigned char[flen];
+  is.read((char *)buf, flen);
+  unsigned int pos = 0;
+  while (pos < flen) {
+    text.push_back(data_line(buf, flen, pos));
+  }
+  text.push_back(last_line());
 }
 
 const char *c_generator::value_type_str(void) {
@@ -63,10 +136,20 @@ const char *c_generator::array_size(unsigned int filelen)
   return buf;
 }
 
-string c_generator::first_line(string &inf, int seqnum)
+const char *c_generator::data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int width)
+{
+  static char outbuf[32];
+  unsigned long data;
+  outbuf[0]='0';
+  outbuf[1]='x';
+  format_data(outbuf+2, fix_data(buf, len, ofs, width), width);
+  return outbuf;
+}
+
+string c_generator::first_line(string &inf, int seqnum, unsigned int flen)
 {
   ostringstream line;
-  line << value_type_str() << " " << name(inf, seqnum) << "[" << array_size(file_length(inf.c_str())) << "] = {";
+  line << value_type_str() << " " << name(inf, seqnum) << "[" << array_size(flen) << "] = {";
   return line.str();
 }
 
@@ -109,11 +192,19 @@ const char *pascal_generator::array_size(unsigned int filelen)
   return buf;
 }
 
-string pascal_generator::first_line(string &inf, int seqnum)
+const char *pascal_generator::data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int width)
+{
+  static char outbuf[32];
+  unsigned long data;
+  outbuf[0]='$';
+  format_data(outbuf+1, fix_data(buf, len, ofs, width), width);
+  return outbuf;
+}
+
+string pascal_generator::first_line(string &inf, int seqnum, unsigned int flen)
 {
   ostringstream line;
-  line << name(inf, seqnum) << ": array[" << array_size(file_length(inf.c_str())) 
-    << "] of " << value_type_str() << " = (";
+  line << name(inf, seqnum) << ": array[" << array_size(flen) << "] of " << value_type_str() << " = (";
   return line.str();
 }
 
