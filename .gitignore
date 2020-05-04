@@ -7,3 +7,5 @@ bin2arr
 *.vpj
 test.cpp
 tests/*_test
+tests/*_gtest
+
