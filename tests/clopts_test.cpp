@@ -376,7 +376,7 @@ void test_combined_options(void)
   ENDTEST;
   
   STARTTEST("-l P -o 12 -n x, two input files");
-    static const char *argv[9] = {"program", "clopts_test.cpp", "-l", "P", "-o", "12", "-n", "x", "clopts_test"};
+    static const char *argv[9] = {"program", "clopts_test.cpp", "-l", "P", "-o", "12", "-n", "x", "testlib.cpp"};
     cloptions clo(9, argv);
     bool res = clo.parse();
     EXPECT(res, true, "parse()");
