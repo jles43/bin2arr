@@ -367,6 +367,7 @@ void test_combined_options(void)
     cloptions clo(6, argv);
     bool res = clo.parse();
     EXPECT(res, true, "parse()");
+    EXPECT(clo.m_errmsg, "", "error message");
     EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
     EXPECT(clo.m_opt.valt, vtWord, "value type");
     EXPECT(clo.m_opt.width, 12, "width");
@@ -380,6 +381,7 @@ void test_combined_options(void)
     cloptions clo(9, argv);
     bool res = clo.parse();
     EXPECT(res, true, "parse()");
+    EXPECT(clo.m_errmsg, "", "error message");
     EXPECT(clo.m_opt.input_files.size(), 2, "count of input filenames");
     EXPECT(clo.m_opt.valt, vtByte, "value type");
     EXPECT(clo.m_opt.width, 16, "width");
