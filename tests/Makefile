@@ -3,8 +3,9 @@ test: clopts_test langgen_test
 	./clopts_test
 	./langgen_test
 	
-gtest: clopts_gtest
+gtest: clopts_gtest langgen_gtest
 	./clopts_gtest
+	./langgen_gtest
 	
 bin: clopts_test langgen_test
 
@@ -31,5 +32,9 @@ clopts_gtest: clopts_gtest.cpp $(CLOPTS_EXTSOURCES) $(CLOPTS_EXTHEADERS)
 clopts_test : clopts_test.cpp ${CLOPTS_INTSOURCES} ${CLOPTS_INTHEADERS} ${CLOPTS_EXTSOURCES} ${CLOPTS_EXTHEADERS}
 	c++ -D__TEST__ -g -I.. clopts_test.cpp ${CLOPTS_INTSOURCES} ${CLOPTS_EXTSOURCES} -o clopts_test
 
+langgen_gtest : langgen_gtest.cpp ${LANGGEN_EXTSOURCES} ${LANGGEN_EXTHEADERS}
+	c++ -D__TEST__ -g -I.. -I${GTEST_INCLUDE} langgen_gtest.cpp ${LANGGEN_EXTSOURCES} ${GTEST_LIBRARIES} -o langgen_gtest
+
 langgen_test : langgen_test.cpp ${LANGGEN_INTSOURCES} ${LANGGEN_INTHEADERS} ${LANGGEN_EXTSOURCES} ${LANGGEN_EXTHEADERS}
 	c++ -D__TEST__ -g -I.. langgen_test.cpp ${LANGGEN_INTSOURCES} ${LANGGEN_EXTSOURCES} -o langgen_test
+	
