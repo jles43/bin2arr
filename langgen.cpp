@@ -13,6 +13,7 @@ lang_generator* lang_generator::create_langgen(OPTIONS &opt)
   switch (opt.lang) {
     case langC: return new c_generator(opt);
     case langPascal: return new pascal_generator(opt);
+    case langRust: return new rust_generator(opt);
     default: return nullptr;
   }
 }
@@ -167,7 +168,7 @@ const char *pascal_generator::value_type_str(void) {
     case vtWord:  return "Word";
     case vtDword: return "Dword";
   }
-};
+}
 
 const char *pascal_generator::array_size(unsigned int filelen)
 {
@@ -213,4 +214,62 @@ string pascal_generator::first_line(string &inf, int seqnum, unsigned int flen)
 string pascal_generator::last_line(void)
 {
   return string(");");
+}
+
+const char *rust_generator::value_type_str(void) {
+  switch(m_opt.valt) {
+    case vtByte: 
+    default:      return "u8";
+    case vtWord:  return "u16";
+    case vtDword: return "u32";
+  }
+}
+
+const char *rust_generator::array_size(unsigned int filelen)
+{
+  static char buf[32];
+  unsigned int asz;
+  switch(m_opt.valt) {
+    case vtByte:
+      asz = filelen;
+      break;
+    case vtWord:
+      asz = (filelen+1)>>1;
+      break;
+    case vtDword:
+      asz = (filelen+3)>>2;
+      break;
+    default:
+      asz = 0;
+      break;
+  }
+  if (asz)
+    strcpy(buf, to_string(asz).c_str());
+  else
+    buf[0]='\0';
+  return buf;
+}
+
+// то же самое, что и c_generator::data_item
+const char *rust_generator::data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int width)
+{
+  static char outbuf[32];
+  unsigned long data;
+  outbuf[0]='0';
+  outbuf[1]='x';
+  format_data(outbuf+2, fix_data(buf, len, ofs, width), width);
+  return outbuf;
+}
+
+string rust_generator::first_line(string &inf, int seqnum, unsigned int flen)
+{
+  strbuilder line;
+  line << "let " << name(inf, seqnum) << ": [" << value_type_str() << "; " << array_size(flen) 
+       << "] = [ // file: " << inf;
+  return line.str();
+}
+
+string rust_generator::last_line(void)
+{
+  return string("];");
 }

@@ -58,6 +58,8 @@ void cloptions::set_l(const char *val)
     m_opt.lang = langC;
   else if (v=="P" || v=="Pascal")
     m_opt.lang = langPascal;
+  else if (v=="R" || v=="Rust")
+    m_opt.lang = langRust;
   else
     invalid_value("-l", val);
 }

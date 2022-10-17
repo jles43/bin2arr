@@ -25,6 +25,13 @@ void test_default_options(void)
     EXPECT(gen.array_size(129), "0..128", "array_size()");
     EXPECT(gen.value_type_str(), "Byte", "value_type_str()");
   ENDTEST;
+  
+  STARTTEST("Rust");
+    clo.m_opt.lang=langRust;
+    rust_generator gen(clo.m_opt);
+    EXPECT(gen.array_size(129), "129", "array_size()");
+    EXPECT(gen.value_type_str(), "u8", "value_type_str()");
+  ENDTEST;
 }
 
 void test_create_generator(void)
@@ -56,6 +63,18 @@ void test_create_generator(void)
     if (gen) {
       EXPECT(gen->array_size(129), "0..128", "array_size()");
       EXPECT(gen->value_type_str(), "Byte", "value_type_str()");
+      delete gen;
+    }
+  ENDTEST;
+  
+  STARTTEST("create rust_generator");
+    clo.m_opt.lang=langRust;
+    lang_generator *gen = lang_generator::create_langgen(clo.m_opt);
+    // проверим, что это действительно Rust_generator
+    EXPECT_NOTNULL(gen, "create_langgen()");
+    if (gen) {
+      EXPECT(gen->array_size(129), "129", "array_size()");
+      EXPECT(gen->value_type_str(), "u8", "value_type_str()");
       delete gen;
     }
   ENDTEST;
@@ -120,6 +139,26 @@ void test_value_type(void)
     EXPECT(gen.last_line().c_str(), ");", "last_line()");
   ENDTEST;
 
+  STARTTEST("Rust/word");
+    clo.m_opt.lang=langRust;
+    clo.m_opt.valt=vtWord;
+    rust_generator gen(clo.m_opt);
+    EXPECT(gen.array_size(129), "65", "array_size()");
+    EXPECT(gen.value_type_str(), "u16", "value_type_str()");
+    EXPECT(gen.first_line(testfile, 1).c_str(), "let test1_bin: [u16; 128] = [ // file: test1.bin", "first_line()");
+    EXPECT(gen.last_line().c_str(), "];", "last_line()");
+  ENDTEST;
+  
+  STARTTEST("Rust/dword");
+    clo.m_opt.lang=langRust;
+    clo.m_opt.valt=vtDword;
+    rust_generator gen(clo.m_opt);
+    EXPECT(gen.array_size(129), "33", "array_size()");
+    EXPECT(gen.value_type_str(), "u32", "value_type_str()");
+    EXPECT(gen.first_line(testfile, 1).c_str(), "let test1_bin: [u32; 64] = [ // file: test1.bin", "first_line()");
+    EXPECT(gen.last_line().c_str(), "];", "last_line()");
+  ENDTEST;
+  
 }
 
 void test_array_name(void)

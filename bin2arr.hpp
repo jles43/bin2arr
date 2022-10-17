@@ -33,7 +33,7 @@ enum valuetype_e {
 };
 typedef enum valuetype_e VALUETYPE;
 enum language_e {
-  langC, langPascal
+  langC, langPascal, langRust
 };
 typedef enum language_e LANGUAGE;
 
@@ -120,6 +120,21 @@ protected:
   virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
 public:
   pascal_generator(OPTIONS &opt) : lang_generator(opt) {};
+};
+class rust_generator : public lang_generator {
+protected:
+  virtual const char *value_type_str(void);
+  virtual const char *array_size(unsigned int filelen);
+  #ifdef __WATCOMC__
+  virtual string first_line(string &inf, int seqnum) {return lang_generator::first_line(inf, seqnum);};
+  #else
+  using lang_generator::first_line;
+  #endif
+  virtual string first_line(string &inf, int seqnum, unsigned int filelen);
+  virtual string last_line(void);
+  virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
+public:
+  rust_generator(OPTIONS &opt) : lang_generator(opt) {};
 };
 
 class array_generator {

@@ -248,6 +248,14 @@ TEST(CommandLineLanguage, WrongCharacterCase) {
   cloptions clo_pascal(4, argv);
   EXPECT_FALSE(clo_pascal.parse());
   EXPECT_EQ(clo_pascal.m_errmsg, "invalid value \'pascal\' of option \'-l\'");
+  argv[3]="r";
+  cloptions clo_r(4, argv);
+  EXPECT_FALSE(clo_r.parse());
+  EXPECT_EQ(clo_r.m_errmsg, "invalid value \'r\' of option \'-l\'");
+  argv[3]="rust";
+  cloptions clo_rust(4, argv);
+  EXPECT_FALSE(clo_rust.parse());
+  EXPECT_EQ(clo_rust.m_errmsg, "invalid value \'rust\' of option \'-l\'");
 }
 
 TEST(CommandLineLanguage, CLetter) {
@@ -283,6 +291,30 @@ TEST(CommandLineLanguage, PascalValue) {
   EXPECT_EQ(clo.m_opt.width, 16);
   EXPECT_STREQ(clo.m_opt.name, nullptr);
   EXPECT_EQ(clo.m_opt.lang, langPascal);
+  EXPECT_STREQ(clo.m_opt.output_file, nullptr);
+}
+
+TEST(CommandLineLanguage, RLetter) {
+  static const char *argv[4] = {"program", "clopts_gtest.cpp", "-l", "R"};
+  cloptions clo(4, argv);
+  EXPECT_TRUE(clo.parse());
+  EXPECT_EQ(clo.m_opt.input_files.size(), 1);
+  EXPECT_EQ(clo.m_opt.valt, vtByte);
+  EXPECT_EQ(clo.m_opt.width, 16);
+  EXPECT_STREQ(clo.m_opt.name, nullptr);
+  EXPECT_EQ(clo.m_opt.lang, langRust);
+  EXPECT_STREQ(clo.m_opt.output_file, nullptr);
+}
+
+TEST(CommandLineLanguage, RustValue) {
+  static const char *argv[4] = {"program", "clopts_gtest.cpp", "-l", "Rust"};
+  cloptions clo(4, argv);
+  EXPECT_TRUE(clo.parse());
+  EXPECT_EQ(clo.m_opt.input_files.size(), 1);
+  EXPECT_EQ(clo.m_opt.valt, vtByte);
+  EXPECT_EQ(clo.m_opt.width, 16);
+  EXPECT_STREQ(clo.m_opt.name, nullptr);
+  EXPECT_EQ(clo.m_opt.lang, langRust);
   EXPECT_STREQ(clo.m_opt.output_file, nullptr);
 }
 

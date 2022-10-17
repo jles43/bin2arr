@@ -11,7 +11,7 @@ static char usage[] = {
   "\n"
   "options:\t-t b(yte)|w(ord)|d(word) - array of values of type ..., default: byte\n"
   "\t\t-w N - line width in values, defaults: 16 for byte, 8 for word, 4 for dword\n"
-  "\t\t-l C|P(ascal) - language, default: C\n"
+  "\t\t-l C|P(ascal)|R(ust) - language, default: C\n"
   "\t\t-o outputfile, default: stdout\n"
   "\t\t-n arrayname, default: filename\n"
   "\n"

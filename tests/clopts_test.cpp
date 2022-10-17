@@ -291,6 +291,32 @@ void test_set_language(void)
     EXPECT(clo.m_opt.output_file, nullptr, "output_file");
   ENDTEST;
   
+  STARTTEST("-l R");
+    argv[3]="R";
+    cloptions clo(4, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langRust, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
+  
+  STARTTEST("-l Rust");
+    argv[3]="Rust";
+    cloptions clo(4, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langRust, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
+  
 }
 
 void test_set_outputfile(void)
