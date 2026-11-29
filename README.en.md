@@ -1,0 +1,53 @@
+# bin2arr
+
+[Русский](README.md)
+
+`bin2arr` is a command-line utility for embedding binary data in source code. It converts one or more files into array declarations for C, C++, Pascal, or Rust. Array values are written in hexadecimal.
+
+## Build
+
+The build requires GNU Make and a C++ compiler available as `c++`. Run this command from the project directory.
+
+```sh
+make
+```
+
+## Usage
+
+```text
+bin2arr [options] input_file [input_file ...]
+```
+
+| Option | Description |
+| --- | --- |
+| `-l C\|P\|Pascal\|R\|Rust` | Output language. Defaults to C, which also works for C++. |
+| `-t b\|byte\|w\|word\|d\|dword` | Element size of 8, 16, or 32 bits. Defaults to 8 bits. |
+| `-w N` | Elements per line. Defaults to 16, 8, or 4 for 8-, 16-, or 32-bit elements, respectively. |
+| `-n NAME` | Array name. Defaults to a name derived from the input path. With multiple input files, an explicit name gets suffixes `_1`, `_2`, and so on. |
+| `-o FILE` | Write the result to a file. Defaults to standard output. |
+
+For 16- and 32-bit elements, bytes are read in little-endian order. If the final element is incomplete, its high-order bytes are filled with zeros.
+
+C and C++ output uses the types `BYTE`, `WORD`, and `DWORD`. Define the required type in your code or include a header that defines it before using the generated declaration.
+
+## Examples
+
+Print a C or C++ byte array declaration.
+
+```sh
+./bin2arr -n sample tests/test1.bin
+```
+
+Save a Rust array declaration with 16-bit elements.
+
+```sh
+./bin2arr -l Rust -t word -n SAMPLE -o sample.rs tests/test1.bin
+```
+
+## License
+
+This project is licensed under the GNU General Public License, version 3 or any later version.
+
+[GPL-3.0-or-later](LICENSE)
+
+Copyright (c) 2020–2022 Jauhen Leskavetz

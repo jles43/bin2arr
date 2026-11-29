@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2020–2022 Jauhen Leskavetz
+
 #ifndef _STRBUILD_HPP_INCLUDED_
 #define _STRBUILD_HPP_INCLUDED_
 

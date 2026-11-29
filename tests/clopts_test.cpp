@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2020–2022 Jauhen Leskavetz
+
 #include "../bin2arr.hpp"
 #include "bin2arr_test.hpp"
 
