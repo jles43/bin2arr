@@ -6,10 +6,22 @@
 
 ## Build
 
-The build requires GNU Make and a C++ compiler available as `c++`. Run this command from the project directory.
+Run the build commands from the project directory.
+
+### GNU Make
+
+`Makefile` is for GNU Make and uses a C++ compiler available as `c++`. It builds `bin2arr`.
 
 ```sh
 make
+```
+
+### Open Watcom C++
+
+`makefile.mak` was tested with Open Watcom C++ 1.9. Other Open Watcom versions may work, though compatibility with them is unverified. From a configured Open Watcom environment, run the following command to build `bin2arr.exe`.
+
+```text
+wmake -f makefile.mak
 ```
 
 ## Usage
