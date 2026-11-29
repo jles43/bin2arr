@@ -17,6 +17,7 @@ lang_generator* lang_generator::create_langgen(OPTIONS &opt)
     case langC: return new c_generator(opt);
     case langPascal: return new pascal_generator(opt);
     case langRust: return new rust_generator(opt);
+    case langAsm: return new asm_generator(opt);
     default: return nullptr;
   }
 }
@@ -104,7 +105,9 @@ bool lang_generator::generate(vector<string> &text, string &infn, int seqnum)
   while (pos < flen) {
     text.push_back(data_line(buf, flen, pos));
   }
-  text.push_back(last_line());
+  string footer = last_line();
+  if (!footer.empty())
+    text.push_back(footer);
   return true;
 }
 
@@ -275,4 +278,56 @@ string rust_generator::first_line(string &inf, int seqnum, unsigned int flen)
 string rust_generator::last_line(void)
 {
   return string("];");
+}
+
+const char *asm_generator::value_type_str(void)
+{
+  switch (m_opt.valt) {
+    case vtWord: return "WORD";
+    case vtDword: return "DWORD";
+    default: return "BYTE";
+  }
+}
+
+string asm_generator::first_line(string &inf, int seqnum, unsigned int filelen)
+{
+  name(inf, seqnum);
+  strbuilder line;
+  if (filelen == 0)
+    line << m_name << " LABEL " << value_type_str() << " ";
+  line << "; file: " << inf;
+  return line.str();
+}
+
+const char *asm_generator::data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int width)
+{
+  static char outbuf[32];
+  // A leading zero distinguishes hexadecimal values starting with A-F from symbols.
+  sprintf(outbuf, "0%0*lxh", width * 2, fix_data(buf, len, ofs, width));
+  return outbuf;
+}
+
+string asm_generator::data_line(unsigned char *buf, unsigned int len, unsigned int &ofs)
+{
+  const char *directive = "DB ";
+  switch (m_opt.valt) {
+    case vtWord: directive = "DW "; break;
+    case vtDword: directive = "DD "; break;
+    default: break;
+  }
+  strbuilder line;
+  if (ofs == 0 && !m_name.empty())
+    line << m_name << " ";
+  else
+    line << "  ";
+  line << directive;
+
+  int width = data_width();
+  int values_per_line = line_width();
+  for (int i = 0; i < values_per_line && ofs < len; ++i, ofs += width) {
+    if (i > 0)
+      line << ",";
+    line << data_item(buf, len, ofs, width);
+  }
+  return line.str();
 }

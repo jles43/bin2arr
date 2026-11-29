@@ -182,6 +182,53 @@ TEST(LangGenerateArray, CLanguage) {
   EXPECT_EQ(x, text.size());
 };
 
+TEST(LangGenerateArray, AssemblyLanguage) {
+  const char *argv[] = {"program", "test1.bin", "-l", "Asm", "-w", "3", "-n", "blob"};
+  cloptions options(8, argv);
+  ASSERT_TRUE(options.parse());
+  string input("test1.bin");
+  vector<string> text;
+  asm_generator *generator = dynamic_cast<asm_generator *>(
+      lang_generator::create_langgen(options.get_options()));
+  ASSERT_NE(generator, nullptr);
+  bool generated = generator->generate(text, input, 2);
+  delete generator;
+
+  ASSERT_TRUE(generated);
+  ASSERT_EQ(text.size(), 87u);
+  EXPECT_EQ(text[0], "; file: test1.bin");
+  EXPECT_EQ(text[1], "blob_2 DB 010h,020h,030h");
+  EXPECT_EQ(text.back(), "  DB 00fh");
+}
+
+TEST(LangGenerateArray, AssemblyElementWidths) {
+  struct {
+    VALUETYPE type;
+    const char *rows[3];
+    unsigned int row_end;
+  } cases[] = {
+    {vtByte, {"  DB 0abh,0cdh", "  DB 0efh,089h", "  DB 0feh"}, 5},
+    {vtWord, {"  DW 0cdabh,089efh", "  DW 000feh"}, 6},
+    {vtDword, {"  DD 089efcdabh,0000000feh"}, 8},
+  };
+  unsigned char data[] = {0xab, 0xcd, 0xef, 0x89, 0xfe};
+  OPTIONS options = {};
+  options.width = 2;
+  asm_generator generator(options);
+  for (const auto &test : cases) {
+    SCOPED_TRACE(test.type);
+    options.valt = test.type;
+    unsigned int offset = 0;
+    for (const char *row : test.rows) {
+      if (row == nullptr)
+        break;
+      ASSERT_LT(offset, sizeof(data));
+      EXPECT_EQ(generator.data_line(data, sizeof(data), offset), row);
+    }
+    EXPECT_EQ(offset, test.row_end);
+  }
+}
+
 TEST(LangGenerateArray, PascalLanguage) {
   vector<string> text;
   string testfile("test1.bin");

@@ -36,7 +36,7 @@ enum valuetype_e {
 };
 typedef enum valuetype_e VALUETYPE;
 enum language_e {
-  langC, langPascal, langRust
+  langC, langPascal, langRust, langAsm
 };
 typedef enum language_e LANGUAGE;
 
@@ -45,7 +45,7 @@ struct options_s {
   VALUETYPE valt;             // тип значения: vtByte, vtWord, vtDword
   int width;                  // ширина строки в элементах массива
   const char *name;           // имя массива. если nullptr, то делать имя из имени вх.файла
-  LANGUAGE lang;              // язык: langC, langPascal
+  LANGUAGE lang;              // язык вывода
   const char *output_file;    // имя выходного файла. если nullptr, выводить в stdout
 };
 typedef struct options_s OPTIONS;
@@ -138,6 +138,18 @@ protected:
   virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
 public:
   rust_generator(OPTIONS &opt) : lang_generator(opt) {};
+};
+
+class asm_generator : public lang_generator {
+protected:
+  virtual const char *value_type_str(void);
+  virtual const char *array_size(unsigned int) { return ""; }
+  virtual string first_line(string &inf, int seqnum, unsigned int filelen);
+  virtual string last_line(void) { return string(); }
+  virtual const char *data_item(unsigned char *buf, unsigned int len, unsigned int ofs, int datawidth);
+  virtual string data_line(unsigned char *buf, unsigned int len, unsigned int &ofs);
+public:
+  asm_generator(OPTIONS &opt) : lang_generator(opt) {};
 };
 
 class array_generator {

@@ -321,6 +321,17 @@ TEST(CommandLineLanguage, RustValue) {
   EXPECT_STREQ(clo.m_opt.output_file, nullptr);
 }
 
+TEST(CommandLineLanguage, AssemblyAliases) {
+  const char *aliases[] = {"A", "Asm"};
+  for (const char *alias : aliases) {
+    SCOPED_TRACE(alias);
+    const char *argv[] = {"program", "test1.bin", "-l", alias};
+    cloptions options(4, argv);
+    ASSERT_TRUE(options.parse());
+    EXPECT_EQ(options.get_options().lang, langAsm);
+  }
+}
+
 TEST(CommandLineOutputFile, WithoutValue) {
   static const char *argv[3] = {"program", "clopts_gtest.cpp", "-o"};
   cloptions clo(3, argv);

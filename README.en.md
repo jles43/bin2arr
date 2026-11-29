@@ -2,7 +2,7 @@
 
 [Русский](README.md)
 
-`bin2arr` is a command-line utility for embedding binary data in source code. It converts one or more files into array declarations for C, C++, Pascal, or Rust. Array values are written in hexadecimal.
+`bin2arr` is a command-line utility for embedding binary data in source code. It converts one or more files into array declarations for C, C++, Pascal, Rust, or assembly. Array values are written in hexadecimal.
 
 ## Build
 
@@ -32,7 +32,7 @@ bin2arr [options] input_file [input_file ...]
 
 | Option | Description |
 | --- | --- |
-| `-l C\|P\|Pascal\|R\|Rust` | Output language. Defaults to C, which also works for C++. |
+| `-l C\|P\|Pascal\|R\|Rust\|A\|Asm` | Output language. Defaults to C, which also works for C++. |
 | `-t b\|byte\|w\|word\|d\|dword` | Element size of 8, 16, or 32 bits. Defaults to 8 bits. |
 | `-w N` | Elements per line. Defaults to 16, 8, or 4 for 8-, 16-, or 32-bit elements, respectively. |
 | `-n NAME` | Array name. Defaults to a name derived from the input path. With multiple input files, an explicit name gets suffixes `_1`, `_2`, and so on. |
@@ -54,6 +54,12 @@ Save a Rust array declaration with 16-bit elements.
 
 ```sh
 ./bin2arr -l Rust -t word -n SAMPLE -o sample.rs tests/test1.bin
+```
+
+Generate a data array in basic assembly syntax. The array name appears on the first data line. Each data line uses `DB`, `DW`, or `DD` for 8-, 16-, or 32-bit elements, respectively.
+
+```sh
+./bin2arr -l Asm -n sample_data -o sample.inc tests/test1.bin
 ```
 
 ## License

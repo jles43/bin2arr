@@ -18,6 +18,7 @@ string _bin2arr_test::prt(LANGUAGE v)
   switch(v) {
     case langC: return string("langC");
     case langPascal: return string("langPascal");
+    case langAsm: return string("langAsm");
     default: return string("unknown");
   }
 }

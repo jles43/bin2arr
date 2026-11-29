@@ -319,7 +319,32 @@ void test_set_language(void)
     EXPECT(clo.m_opt.lang, langRust, "lang");
     EXPECT(clo.m_opt.output_file, nullptr, "output_file");
   ENDTEST;
-  
+
+  STARTTEST("-l A");
+    argv[3]="A";
+    cloptions clo(4, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langAsm, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
+
+  STARTTEST("-l Asm");
+    argv[3]="Asm";
+    cloptions clo(4, argv);
+    bool res = clo.parse();
+    EXPECT(res, true, "parse()");
+    EXPECT(clo.m_opt.input_files.size(), 1, "count of input filenames");
+    EXPECT(clo.m_opt.valt, vtByte, "value type");
+    EXPECT(clo.m_opt.width, 16, "width");
+    EXPECT(clo.m_opt.name, nullptr, "name");
+    EXPECT(clo.m_opt.lang, langAsm, "lang");
+    EXPECT(clo.m_opt.output_file, nullptr, "output_file");
+  ENDTEST;
 }
 
 void test_set_outputfile(void)
